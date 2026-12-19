@@ -1,0 +1,5 @@
+# Velocity-limit alerts for corporate cards (TRY-1)
+corporate_cards:
+  max_transactions_per_hour: 20
+  max_amount_per_day_eur: 25000
+  alert_channel: fraud-ops
