@@ -1,0 +1,24 @@
+name: deploy
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+  deployments: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create deployment and mark it successful
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENV_NAME: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+        run: |
+          id=$(gh api repos/${{ github.repository }}/deployments -f ref=${{ github.sha }} -f environment=$ENV_NAME -F auto_merge=false -f 'required_contexts[]' --jq .id 2>/dev/null || \
+               gh api repos/${{ github.repository }}/deployments --input - --jq .id <<JSON
+          {"ref":"${{ github.sha }}","environment":"$ENV_NAME","auto_merge":false,"required_contexts":[]}
+          JSON
+          )
+          echo "deployment $id to $ENV_NAME"
+          gh api repos/${{ github.repository }}/deployments/$id/statuses -f state=in_progress >/dev/null
+          gh api repos/${{ github.repository }}/deployments/$id/statuses -f state=success -f environment_url=https://example.com/$ENV_NAME >/dev/null

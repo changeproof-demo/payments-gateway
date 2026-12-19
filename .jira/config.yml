@@ -1,0 +1,10 @@
+deployments:
+  environmentMapping:
+    development:
+      - "dev*"
+    testing:
+      - "test*"
+    staging:
+      - "staging*"
+    production:
+      - "production*"
